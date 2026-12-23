@@ -1,52 +1,31 @@
 @font-face { font-family: "Ubuntu Sans Mono"; src: url(fonts/ubuntu-sans-mono.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Antonio"; src: url(fonts/antonio-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
   --cell: 4px;            /* size of one dot; main.js reads this */
-  --panel: #060b0a;
-  --panel-head: #0d1a16;
   --text: #e9efe6;
-  --dim: #7d8d86;
-  --keyword: #e9a978;
-  --value: #a9d3b0;
-  --line: 20px;
 }
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--panel); color: var(--text); font: 13px/var(--line) "Ubuntu Sans Mono", ui-monospace, Menlo, Consolas, monospace; }
+body { background: #10201c; color: var(--text); font: 13px/20px "Ubuntu Sans Mono", ui-monospace, Menlo, Consolas, monospace; }
 
-.hero { height: 100vh; height: 100svh; min-height: 480px; display: grid; grid-template-rows: 67.5fr 32.5fr; overflow: hidden; }
+.hero { height: 100vh; height: 100svh; min-height: 320px; }
 
 /* scene */
-.scene { position: relative; overflow: hidden; min-width: 0; min-height: 0; background: #10201c; }
+.scene { position: relative; height: 100%; overflow: hidden; background: #10201c; }
 .scene canvas { position: absolute; left: 0; top: 0; }
 #pixels { image-rendering: pixelated; }
 #glow { filter: blur(9px); opacity: .5; mix-blend-mode: screen; }
 .dots { position: absolute; inset: 0; background: radial-gradient(circle, transparent 38%, rgb(0 8 10 / .74) 72%) 0 0 / var(--cell) var(--cell); }
 .scene::after { content: ""; position: absolute; inset: auto 0 0; height: 84px; background: linear-gradient(transparent, rgb(4 14 12 / .72)); }
-.scene p, .handle { z-index: 1; position: absolute; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 8px rgb(0 0 0 / .55); }
-.handle { right: 24px; top: 37%; font: 700 clamp(26px, 3.1vw, 46px)/1 "Antonio", "Arial Narrow", sans-serif; }
+.scene p { z-index: 1; position: absolute; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 8px rgb(0 0 0 / .55); }
 .clock { padding: 1px 6px; background: rgb(4 14 12 / .5); right: 12px; top: max(10px, env(safe-area-inset-top)); }
-.stats { left: 16px; right: 16px; bottom: 12px; display: flex; flex-wrap: wrap; column-gap: 22px; white-space: pre; }
+.stats { left: 16px; right: 64px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; column-gap: clamp(10px, 3vw, 22px); white-space: pre; }
 
-/* code */
-.code { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--panel); }
-.code header { flex: none; display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 4px 0 16px; background: var(--panel-head); }
-#toggle { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-#toggle:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
-#toggle:focus-visible { outline: 2px solid var(--keyword); outline-offset: -4px; }
-#toggle i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.paused #toggle i { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
-.view { position: relative; flex: 1; min-height: 0; overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 18%, #000 72%, transparent); mask: linear-gradient(transparent, #000 18%, #000 72%, transparent); }
-.bar { position: absolute; left: 0; right: 0; top: 40%; height: var(--line); background: #15302a; }
-#lines { position: absolute; left: 0; right: 0; top: 40%; will-change: transform; }
-.ln { height: var(--line); white-space: pre; padding-left: 58px; position: relative; }
-.ln::before { content: attr(data-n); position: absolute; left: 0; width: 38px; text-align: right; color: #53635c; }
-.c { color: var(--dim); } .k { color: var(--keyword); } .v { color: var(--value); }
+/* pause and play */
+#toggle { position: absolute; z-index: 1; right: 6px; bottom: max(0px, calc(env(safe-area-inset-bottom) - 12px)); width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; }
+#toggle:hover { color: #fff; }
+#toggle:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+#toggle i { width: 10px; height: 12px; border: solid currentColor; border-width: 0 3px; }
+.paused #toggle i { width: 0; height: 0; border-width: 6px 0 6px 11px; border-color: transparent transparent transparent currentColor; }
 
-/* desktop, and phones held sideways */
-@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
-  .hero { grid-template: 1fr / minmax(0, 66fr) minmax(0, 34fr); min-height: 320px; }
-  .handle { right: 40px; }
-}
-@media (min-width: 1000px) { :root { --cell: 5px; --line: 22px; } body { font-size: 14px; } }
-@media (min-width: 1900px) { :root { --cell: 7px; --line: 26px; } body { font-size: 17px; } }
+@media (min-width: 1000px) { :root { --cell: 5px; } body { font-size: 14px; } }
+@media (min-width: 1900px) { :root { --cell: 7px; } body { font-size: 17px; } }

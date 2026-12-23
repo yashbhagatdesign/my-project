@@ -1,6 +1,6 @@
 "use strict";
 // The whole picture is worked out in code, one dot at a time.
-// main.js calls drawScene(t) about 30 times a second and shows these same functions in the code panel.
+// main.js calls drawScene(t) about 30 times a second.
 
 const SEASONS = ["spring", "summer", "autumn", "winter"];
 const SEASON_LENGTH = 7, CHANGE = 2.2, YEAR = SEASON_LENGTH * 4;
@@ -90,7 +90,7 @@ function setupScene(w, h) {
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
     const f = fbm(x / u * 15, y / u * 15), d = Math.min(1.5, m.leaf[i]);
     const hang = hash(x >> 1, 12) * noise(x / u * 22, y / u * 5);
-    m.leaf[i] = d * (.1 + f * 1.25 + hang * .35) > .44 + hash(x, y) * .1 ? 1 : 0;
+    m.leaf[i] = d * (.1 + f * 1.25 + hang * .35) > .44 + hash(x, y) * .1 || d > .95 ? 1 : 0;
     m.shade[i] = clamp((fbm(x / u * 7 + 40, y / u * 9) - .5) * 2.3 + .36 + (f - .5) * .9 + (x - tx) / u * .16 + (1 - d) * .22);
     m.ground[i] = smooth((fbm(x / u * 5 + 60, y / u * 11) - .36) * 4.2);
   }

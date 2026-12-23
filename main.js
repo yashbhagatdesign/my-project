@@ -8,40 +8,10 @@
   // 4x4 ordered dither gives the limited-palette grain
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 - .47);
   const LEVELS = 22;
-  let frame, t = 9, last = 0, running = !still.matches, lineHeight = 20;
-
-  /* code panel: the real source of the functions in scene.js */
-  const parts = [drawScene, seasonAt, sky, hills, lake, meadow, jetty, boat, sunbeams, tree, falling, snowfall];
-  const starts = [], rows = [];
-  for (const fn of parts) {
-    starts.push(rows.length);
-    rows.push(...fn.toString().split(/\r?\n/), "");
-  }
-  const TOKEN = /(\/\/.*)|\b(function|const|let|for|if|return|continue|of|in)\b|("[^"]*"|(?:\b\d+)?\.?\d+\b)/g;
-  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const paint = s => {
-    let out = "", at = 0;
-    for (const m of s.matchAll(TOKEN)) {
-      out += esc(s.slice(at, m.index)) + `<span class="${m[1] ? "c" : m[2] ? "k" : "v"}">${esc(m[0])}</span>`;
-      at = m.index + m[0].length;
-    }
-    return out + esc(s.slice(at));
-  };
-  $("lines").innerHTML = rows.map((r, i) => `<div class="ln" data-n="${i + 1}">${paint(r)}</div>`).join("");
-
-  // Which function to read at each moment of the year, matched to what is on screen.
-  const TOUR = [falling, sky, tree, sunbeams, lake, boat, seasonAt, falling, tree, snowfall, jetty, meadow];
-  function lineAt(time) {
-    const step = YEAR / TOUR.length, p = (time % YEAR) / step, n = Math.floor(p);
-    const at = k => starts[parts.indexOf(TOUR[(k + TOUR.length) % TOUR.length])];
-    const inside = Math.floor((p - n) * 9);
-    const glide = Math.min(1, (p - n) * 5), ease = 1 - (1 - glide) ** 3;
-    return ease < 1 ? at(n - 1) + 8 + (at(n) + inside - at(n - 1) - 8) * ease : at(n) + inside;
-  }
+  let frame, t = 9, last = 0, running = !still.matches;
 
   function resize() {
-    const css = getComputedStyle(root), cell = parseFloat(css.getPropertyValue("--cell"));
-    lineHeight = parseFloat(css.getPropertyValue("--line"));
+    const cell = parseFloat(getComputedStyle(root).getPropertyValue("--cell"));
     const w = Math.ceil(scene.clientWidth / cell), h = Math.ceil(scene.clientHeight / cell);
     if (!frame || frame.width !== w || frame.height !== h) {
       for (const c of [pixels, glow]) {
@@ -69,7 +39,6 @@
     $("sparkles").textContent = "sparkles " + pad(s.sparkles);
     $("falling").textContent = s.flakes > s.leaves ? "flakes " + pad(s.flakes) : (s.name === "spring" ? "petals " : "leaves ") + pad(s.leaves);
     $("boat").textContent = `boat ${s.roll < -.05 ? "-" : "+"}${Math.abs(s.roll).toFixed(1)}°`;
-    $("lines").style.transform = `translateY(${-lineAt(t) * lineHeight}px)`;
   }
 
   function tick(now) {
@@ -85,8 +54,7 @@
   function setRunning(on) {
     running = on;
     document.body.classList.toggle("paused", !on);
-    $("status").textContent = on ? "running" : "paused";
-    $("toggle").setAttribute("aria-label", on ? "Running. Pause animation" : "Paused. Play animation");
+    $("toggle").setAttribute("aria-label", on ? "Pause animation" : "Play animation");
     if (on) { last = performance.now(); requestAnimationFrame(tick); }
   }
   $("toggle").addEventListener("click", () => setRunning(!running));
